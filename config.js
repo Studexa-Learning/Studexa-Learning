@@ -5,5 +5,6 @@ window.STUDEXA_CONFIG={
  onelearnUrl:'https://onelearnsystem.github.io/OneLearn/',
  // Keep the current app addresses during the Studexa transition.
  mathsUrl:'https://studexa-learning.github.io/Studexa-Maths/',readingUrl:'https://studexa-learning.github.io/Studexa-Reading/',
- schoolSetupUrl:'../OneHome/index.html'
+ edexiaUrl:'https://studexa-learning.github.io/Edexia/',
+ schoolSetupUrl:'https://studexa-learning.github.io/Edexia/index.html'
 };

@@ -1,0 +1,40 @@
+STUDEXA WEBSITE V3 — COMPLETE FLAT RELEASE
+
+1. Run STUDEXA-WEBSITE-V3.sql once in your EXISTING Supabase project's SQL Editor.
+   It adds the video-request queue and updates supported product choices.
+   It is additive: existing accounts, school records and learning progress stay in place.
+   The current Studexa setup must already be installed. Do not reset the database.
+
+2. Upload the contents of this ZIP into the ROOT of your Studexa marketing website
+   repository, replacing matching files. Do not put them inside another folder.
+   index.html and config.js must be alongside each other.
+   This release updates the marketing website, not the Maths, Reading or Edexia apps.
+
+3. Existing config.js is included, pointing to the current school platform and live
+   product URLs. No new account system or database is required.
+
+4. Sign into control-room.html with your existing platform-owner account.
+   Open Video demo requests to see new enquiries. Send the requested recording
+   yourself using your normal school-email process, then mark Video sent.
+   This website does not automatically email videos or book calls.
+
+5. Cookies: Accept optional, Reject optional and Settings; change choices in footer.
+   Only necessary consent storage is set by default. Optional product preference
+   storage is enabled only on acceptance and removed when consent is withdrawn.
+   No tracking analytics or advertising scripts are included.
+
+6. To preview safely add ?demo=1 to index.html. All demo request/status changes stay
+   in that browser tab's session. Demo Control Room accepts sample sign-in details.
+   Do not use real credentials in demo mode. Remove ?demo=1 for the real website.
+
+Screenshots: captured from the actual live demo pages for Maths, Reading and Edexia.
+Click a screenshot to view it larger. They contain sample data, not school records.
+The new PNG logo has a transparent outer background and corrected tagline spelling.
+
+Checks completed: desktop and 390px mobile layout, product menu, cookie settings,
+local demo request and Control Room status update, SQL validation and owner-only
+access, repeated migration and preservation of existing school records in a test DB.
+The migration has NOT been run on your live database; the ZIP has NOT been deployed.
+
+STUDEXA-SETUP.sql and STUDEXA-LEARNING.sql are previous supporting setup files.
+For this existing-site update, run only STUDEXA-WEBSITE-V3.sql.
