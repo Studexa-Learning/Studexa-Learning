@@ -1,4 +1,4 @@
-import {api,central,config,demo,esc,identity,login,signup,logout,recover,recovering,changePassword,appURL} from './api.mjs?v=3';
+import {api,central,config,demo,esc,identity,login,signup,logout,recover,recovering,changePassword,appURL} from './api.mjs?v=4';
 const $=id=>document.getElementById(id),panel=$('panel'),body=$('panel-content');let selected=document.body.dataset.product||window.studexaConsent?.preferredProduct()||'maths';
 export function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),6500)}
 export async function run(fn,button){if(button)button.disabled=true;try{await fn()}catch(e){const status=document.getElementById('form-status');if(status)status.textContent=e.message;else toast(e.message)}finally{if(button?.isConnected)button.disabled=false}}

@@ -135,3 +135,42 @@ REVOKE ALL ON FUNCTION public.sx_video_demo(text,jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.sx_video_demo(text,jsonb) TO anon,authenticated;
 NOTIFY pgrst,'reload schema';
 COMMIT;
+
+-- Adds an owner-controlled Studexa website announcement. Safe to rerun.
+-- Existing Studexa / OneLearn setup must already be installed.
+BEGIN;
+CREATE TABLE IF NOT EXISTS public.sx_website_announcement (
+ id integer PRIMARY KEY CHECK(id=1),
+ text text NOT NULL DEFAULT 'Introducing Edexia. School life, connected.',
+ label text NOT NULL DEFAULT 'Explore',url text NOT NULL DEFAULT 'edexia.html',
+ visible boolean NOT NULL DEFAULT false,
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO public.sx_website_announcement(id) VALUES(1) ON CONFLICT DO NOTHING;
+ALTER TABLE public.sx_website_announcement ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sx_website_announcement FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION public.sx_announcement(p_action text,p_data jsonb DEFAULT '{}') RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE msg text; link_label text; link_url text; result jsonb;
+BEGIN
+ IF p_action='get' THEN
+  RETURN coalesce((SELECT jsonb_build_object('text',text,'label',label,'url',url,'visible',visible) FROM public.sx_website_announcement WHERE id=1 AND visible),'{"visible":false}');
+ END IF;
+ IF public.ol_owner() IS DISTINCT FROM true THEN RAISE EXCEPTION 'Platform owner only.'; END IF;
+ IF p_action='read' THEN
+  RETURN (SELECT jsonb_build_object('text',text,'label',label,'url',url,'visible',visible) FROM public.sx_website_announcement WHERE id=1);
+ ELSIF p_action='save' THEN
+  IF jsonb_typeof(p_data) IS DISTINCT FROM 'object' OR octet_length(p_data::text)>4000 THEN RAISE EXCEPTION 'Invalid announcement.'; END IF;
+  msg:=trim(p_data->>'text');link_label:=trim(coalesce(p_data->>'label',''));link_url:=trim(coalesce(p_data->>'url',''));
+  IF coalesce(length(msg),0) NOT BETWEEN 1 AND 180 OR length(link_label)>40 OR length(link_url)>500 OR jsonb_typeof(p_data->'visible') IS DISTINCT FROM 'boolean' THEN RAISE EXCEPTION 'Check announcement text and visibility.'; END IF;
+  IF (link_label='')<>(link_url='') THEN RAISE EXCEPTION 'Fill both link fields or leave both blank.'; END IF;
+  IF link_url<>'' AND link_url !~ '^https://[^[:space:]]+$' AND link_url !~ '^[a-zA-Z0-9_-]+\.html([?#][^[:space:]]*)?$' THEN RAISE EXCEPTION 'Use an HTTPS address or a local .html page.'; END IF;
+  UPDATE public.sx_website_announcement SET text=msg,label=link_label,url=link_url,visible=(p_data->>'visible')::boolean,updated_at=now() WHERE id=1;
+  RETURN '{"saved":true}';
+ END IF;
+ RAISE EXCEPTION 'Unknown action.';
+END $$;
+REVOKE ALL ON FUNCTION public.sx_announcement(text,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.sx_announcement(text,jsonb) TO anon,authenticated;
+NOTIFY pgrst,'reload schema';
+COMMIT;
